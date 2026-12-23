@@ -17,9 +17,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK components
-        run: sdkmanager 'platforms;android-35' 'cmake;3.22.1' 'ndk;27.2.12479018'
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager 'platforms;android-35' 'cmake;3.22.1' 'ndk;27.2.12479018' 'platform-tools'
       - uses: gradle/actions/setup-gradle@v4
       - name: Full miner unit tests
         run: ./gradlew testFullMinerDebugUnitTest
@@ -47,9 +48,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK components
-        run: sdkmanager 'platforms;android-35' 'cmake;3.22.1' 'ndk;27.2.12479018'
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager 'platforms;android-35' 'cmake;3.22.1' 'ndk;27.2.12479018' 'platform-tools'
       - uses: gradle/actions/setup-gradle@v4
       - name: Assemble both debug flavors
         run: ./gradlew assembleFullMinerDebug assemblePlayCompliantDebug
