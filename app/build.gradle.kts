@@ -48,7 +48,7 @@ android {
             buildConfigField("boolean", "MINING_ENABLED", "true")
             externalNativeBuild {
                 cmake {
-                    path = file("src/main/cpp/CMakeLists.txt")
+                    path = "src/main/cpp/CMakeLists.txt"
                     version = "3.22.1"
                 }
             }
@@ -59,7 +59,7 @@ android {
             buildConfigField("boolean", "MINING_ENABLED", "false")
             externalNativeBuild {
                 cmake {
-                    path = file("src/main/cpp/CMakeLists.playcompliant.txt")
+                    path = "src/main/cpp/CMakeLists.playcompliant.txt"
                     version = "3.22.1"
                 }
             }
