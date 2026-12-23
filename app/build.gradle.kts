@@ -70,6 +70,14 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        if (variant.flavorName == "playCompliant") {
+            variant.packaging.jniLibs.excludes += setOf("**/libnative_miner.so", "**/librandomx.so")
+        }
+    }
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)

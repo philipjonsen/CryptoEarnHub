@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(native_miner LANGUAGES C CXX)
 
+# This target is only included in fullMiner builds via the Gradle variant configuration.
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
