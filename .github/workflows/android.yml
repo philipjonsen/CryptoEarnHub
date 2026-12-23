@@ -1,0 +1,75 @@
+name: Android verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-35' 'cmake;3.22.1' 'ndk;27.2.12479018'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Full miner unit tests
+        run: ./gradlew testFullMinerDebugUnitTest
+      - name: Play-compliant unit tests
+        run: ./gradlew testPlayCompliantDebugUnitTest
+      - name: Full miner lint
+        run: ./gradlew lintFullMinerDebug
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-and-lint-reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+  debug-apks:
+    name: Build debug APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-35' 'cmake;3.22.1' 'ndk;27.2.12479018'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Assemble both debug flavors
+        run: ./gradlew assembleFullMinerDebug assemblePlayCompliantDebug
+      - name: Verify native library packaging
+        run: |
+          apk=$(find app/build/outputs/apk/fullMiner/debug -name '*.apk' -print -quit)
+          test -n "$apk"
+          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libnative_miner.so'
+          unzip -l "$apk" | grep -q 'lib/x86_64/libnative_miner.so'
+          play_apk=$(find app/build/outputs/apk/playCompliant/debug -name '*.apk' -print -quit)
+          test -n "$play_apk"
+          if unzip -l "$play_apk" | grep -q 'libnative_miner.so'; then
+            echo 'Play-compliant APK must not package the on-device miner' >&2
+            exit 1
+          fi
+      - name: Upload debug APKs (not live-test approval)
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apks-unverified
+          path: |
+            app/build/outputs/apk/fullMiner/debug/*.apk
+            app/build/outputs/apk/playCompliant/debug/*.apk
+          if-no-files-found: error
