@@ -70,11 +70,14 @@ android {
     }
 }
 
-androidComponents {
-    onVariants(selector().all()) { variant ->
-        if (variant.flavorName == "playCompliant") {
-            variant.packaging.jniLibs.excludes += setOf("**/libnative_miner.so", "**/librandomx.so")
-        }
+tasks.configureEach {
+    if (name.contains("PlayCompliant", ignoreCase = true) && (
+            name.contains("CMake", ignoreCase = true) ||
+            name.contains("configure", ignoreCase = true) ||
+            name.contains("BuildCmake", ignoreCase = true) ||
+            name.contains("merge_native_libs", ignoreCase = true)
+        )) {
+        enabled = false
     }
 }
 
