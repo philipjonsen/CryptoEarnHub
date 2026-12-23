@@ -41,23 +41,28 @@ android {
         }
     }
 
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
-    }
-
     flavorDimensions += "distribution"
     productFlavors {
         create("fullMiner") {
             dimension = "distribution"
             buildConfigField("boolean", "MINING_ENABLED", "true")
+            externalNativeBuild {
+                cmake {
+                    path = file("src/main/cpp/CMakeLists.txt")
+                    version = "3.22.1"
+                }
+            }
         }
         create("playCompliant") {
             dimension = "distribution"
             applicationIdSuffix = ".play"
             buildConfigField("boolean", "MINING_ENABLED", "false")
+            externalNativeBuild {
+                cmake {
+                    path = file("src/main/cpp/CMakeLists.playcompliant.txt")
+                    version = "3.22.1"
+                }
+            }
         }
     }
 
@@ -67,15 +72,6 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
-    }
-}
-
-androidComponents {
-    onVariants(selector().withFlavor("distribution", "playCompliant")) { variant ->
-        variant.packaging.excludes.addAll(
-            "**/libnative_miner.so",
-            "**/librandomx.so"
-        )
     }
 }
 
