@@ -17,3 +17,7 @@ GitHub Actions run: https://github.com/philipjonsen/CryptoEarnHub/actions/runs/5
 
 - `/tmp/opencode/cryptoearn-artifacts/fullMiner/debug/app-fullMiner-debug.apk`
 - `/tmp/opencode/cryptoearn-artifacts/playCompliant/debug/app-playCompliant-debug.apk`
+
+## GitHub release
+
+- https://github.com/philipjonsen/CryptoEarnHub/releases/tag/v1.0.0-verified
