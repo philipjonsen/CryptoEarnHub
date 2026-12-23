@@ -70,14 +70,12 @@ android {
     }
 }
 
-tasks.configureEach {
-    if (name.contains("PlayCompliant", ignoreCase = true) && (
-            name.contains("CMake", ignoreCase = true) ||
-            name.contains("configure", ignoreCase = true) ||
-            name.contains("BuildCmake", ignoreCase = true) ||
-            name.contains("merge_native_libs", ignoreCase = true)
-        )) {
-        enabled = false
+androidComponents {
+    onVariants(selector().withFlavor("distribution", "playCompliant")) { variant ->
+        variant.packaging.excludes.addAll(
+            "**/libnative_miner.so",
+            "**/librandomx.so"
+        )
     }
 }
 
