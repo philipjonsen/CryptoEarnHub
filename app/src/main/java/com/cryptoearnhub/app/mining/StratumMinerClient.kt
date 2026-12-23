@@ -39,8 +39,11 @@ class StratumMinerClient(
         rawSocket.connect(InetSocketAddress(preset.host, preset.port), 12_000)
 
         val activeSocket: Socket = if (preset.useTls) {
-            val ssl = SSLSocketFactory.getDefault().createSocket(
-                rawSocket, preset.host, preset.port, true
+            val ssl = (SSLSocketFactory.getDefault() as javax.net.ssl.SSLSocketFactory).createSocket(
+                rawSocket,
+                preset.host,
+                preset.port,
+                true
             ) as SSLSocket
             ssl.startHandshake()
             ssl
